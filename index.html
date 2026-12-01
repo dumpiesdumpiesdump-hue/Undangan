@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salin Nomor Rekening</title>
+<style>
+  /* ====== UBAH DI SINI ====== */
+  :root {
+    --warna-teks: #ffffff;      /* warna nama akun & nomor rekening */
+    --dusty-pink: #d4a5a5;      /* warna border tombol */
+    --font: "Georgia", "Times New Roman", serif;
+  }
+  /* ========================== */
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: transparent; }
+
+  body {
+    font-family: var(--font);
+    color: var(--warna-teks);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .rekening {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 12px;
+  }
+
+  .nama {
+    font-size: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  .nomor {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    user-select: all;           /* bisa diblok & disalin manual juga */
+    -webkit-user-select: all;
+  }
+
+  .salin {
+    margin-top: 6px;
+    background: transparent;
+    color: #ffffff;
+    border: 1.5px solid var(--dusty-pink);
+    border-radius: 999px;
+    padding: 5px 18px;
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .salin:hover  { background: rgba(212, 165, 165, 0.25); }
+  .salin:active { background: rgba(212, 165, 165, 0.45); }
+
+  .toast {
+    position: fixed;
+    bottom: 10px;
+    left: 50%;
+    transform: translate(-50%, 20px);
+    background: rgba(40, 40, 40, 0.92);
+    color: #fff;
+    font-family: system-ui, sans-serif;
+    font-size: 13px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  .toast.tampil {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+</style>
+</head>
+<body>
+
+  <div class="rekening">
+    <div class="nama">BRI a.n. Cintya Astriani</div>
+    <div class="nomor" id="nomor">114801014344506</div>
+    <button class="salin" id="tombol" type="button">salin</button>
+  </div>
+
+  <div class="toast" id="toast">nomor berhasil disalin!</div>
+
+<script>
+  var nomor = document.getElementById('nomor');
+  var tombol = document.getElementById('tombol');
+  var toast = document.getElementById('toast');
+  var timer;
+
+  function tampilToast() {
+    toast.classList.add('tampil');
+    clearTimeout(timer);
+    timer = setTimeout(function () { toast.classList.remove('tampil'); }, 2000);
+  }
+
+  // Cadangan untuk browser/iframe yang memblokir Clipboard API
+  function salinCadangan(teks) {
+    var t = document.createElement('textarea');
+    t.value = teks;
+    t.style.position = 'fixed';
+    t.style.opacity = '0';
+    document.body.appendChild(t);
+    t.select();
+    t.setSelectionRange(0, 99999);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(t);
+    return ok;
+  }
+
+  tombol.addEventListener('click', function () {
+    var teks = nomor.textContent.replace(/\s+/g, '');
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(teks).then(tampilToast).catch(function () {
+        if (salinCadangan(teks)) tampilToast();
+      });
+    } else if (salinCadangan(teks)) {
+      tampilToast();
+    }
+  });
+</script>
+</body>
+</html>
